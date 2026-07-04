@@ -1,10 +1,4 @@
-<div align="center">
-
-<img src="images/gridLab-128.png" width="20%" />
-
-</div>
-
-# Grid Lab (Firefox版)
+# YouTube Grid Lab (Firefox版)
 
 YouTubeのホームページ・チャンネルページで、1行あたりの動画/ショート/投稿の表示数を自由に変更できるFirefoxアドオンです。
 1行あたりの表示数を変えることで、結果的にサムネイルの表示サイズも拡大・縮小されます。
