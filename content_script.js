@@ -236,9 +236,9 @@ const optionWideChannelLayout = (wideLayout) => {
 // ---- Videos per row (ホーム/購読フィード) ----
 const optionVideosPerRow = (amount, dynamic) => {
   const selector = `
-    [page-subtype="home"] ytd-rich-grid-renderer:not([is-shorts-grid]) #contents > ytd-rich-item-renderer:not([is-post]):not([is-slim-media]),
-    [page-subtype="subscriptions"] ytd-rich-grid-renderer:not([is-shorts-grid]) #contents > ytd-rich-item-renderer:not([is-post]):not([is-slim-media]),
-    [page-subtype="hashtag-landing-page"] ytd-rich-grid-renderer:not([is-shorts-grid]) #contents > ytd-rich-item-renderer:not([is-post]):not([is-slim-media])
+    [page-subtype="home"] ytd-rich-grid-renderer:not([is-shorts-grid]) #contents > ytd-rich-item-renderer:not([is-post]):not([is-slim-media]):not(.ytdRichItemRendererIsSlimMedia),
+    [page-subtype="subscriptions"] ytd-rich-grid-renderer:not([is-shorts-grid]) #contents > ytd-rich-item-renderer:not([is-post]):not([is-slim-media]):not(.ytdRichItemRendererIsSlimMedia),
+    [page-subtype="hashtag-landing-page"] ytd-rich-grid-renderer:not([is-shorts-grid]) #contents > ytd-rich-item-renderer:not([is-post]):not([is-slim-media]):not(.ytdRichItemRendererIsSlimMedia)
   `;
 
   addStyle(
@@ -263,9 +263,13 @@ const optionPostsPerRow = (amount, dynamic) => {
 
 // ---- Shorts per row (ホーム/購読フィードのショート棚) ----
 const optionShortsPerRow = (amount, dynamic) => {
+  // YouTube はショート棚内の ytd-rich-item-renderer から is-slim-media 属性を廃止し、
+  // 代わりに ytdRichItemRendererIsSlimMedia クラスを使うようになった。
+  // ただし is-shorts の棚の中身は元々すべてショートなので、子要素側の属性/クラス
+  // 判定自体をやめて棚スコープのみで絞り込む(将来の同様の変更にも強くなる)。
   const selector = `
-    [page-subtype="home"] ytd-rich-shelf-renderer[is-shorts] ytd-rich-item-renderer[is-slim-media],
-    [page-subtype="subscriptions"] ytd-rich-shelf-renderer[is-shorts] ytd-rich-item-renderer[is-slim-media]
+    [page-subtype="home"] ytd-rich-shelf-renderer[is-shorts] ytd-rich-item-renderer,
+    [page-subtype="subscriptions"] ytd-rich-shelf-renderer[is-shorts] ytd-rich-item-renderer
   `;
 
   addStyle(KeyShelfItemPerRow, responsiveShelfShortsRules(selector, amount, dynamic));
@@ -276,7 +280,7 @@ const optionChannelVideosPerRow = (amount) => {
   addStyle(
     KeyChannelPageVideoPerRow,
     gridItemWidthRules(
-      `[page-subtype="channels"] ytd-rich-grid-renderer:not([is-shorts-grid]) #contents > ytd-rich-item-renderer:not([is-post]):not([is-slim-media])`,
+      `[page-subtype="channels"] ytd-rich-grid-renderer:not([is-shorts-grid]) #contents > ytd-rich-item-renderer:not([is-post]):not([is-slim-media]):not(.ytdRichItemRendererIsSlimMedia)`,
       amount
     )
   );
@@ -286,7 +290,8 @@ const optionChannelVideosPerRow = (amount) => {
 const optionChannelShortsPerRow = (amount) => {
   const selector = `
     [page-subtype="channels"] ytd-rich-grid-renderer[is-shorts-grid] #contents > ytd-rich-item-renderer,
-    [page-subtype="channels"] ytd-rich-grid-renderer:not([is-shorts-grid]) #contents > ytd-rich-item-renderer[is-slim-media]
+    [page-subtype="channels"] ytd-rich-grid-renderer:not([is-shorts-grid]) #contents > ytd-rich-item-renderer[is-slim-media],
+    [page-subtype="channels"] ytd-rich-grid-renderer:not([is-shorts-grid]) #contents > ytd-rich-item-renderer.ytdRichItemRendererIsSlimMedia
   `;
 
   addStyle(KeyChannelPageShelfItemPerRow, gridItemWidthRules(selector, amount));
