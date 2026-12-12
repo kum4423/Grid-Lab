@@ -13,6 +13,8 @@ YouTubeのホームページ・チャンネルページで、1行あたりの動
 Firefox向けに作り直したものです。対応バージョンは **Firefox 140以降**です(2026年6月時点の最新安定版は152、
 2026年7月に153がリリース予定)。
 
+**Firefox Add-ons で入手: [https://addons.mozilla.org/ja/firefox/addon/grid-lab/](https://addons.mozilla.org/ja/firefox/addon/grid-lab/)**
+
 ## できること
 
 ### ホームページ
