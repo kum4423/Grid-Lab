@@ -6,6 +6,9 @@ const KeyExtensionStatus = "extensionStatus";
 // ポップアップの配色テーマ(YouTube側のレイアウトには影響しない、popup.js専用の設定)
 const KeyPopupTheme = "popupTheme";
 
+// ポップアップの表示言語(YouTube側のレイアウトには影響しない、popup.js専用の設定)
+const KeyPopupLanguage = "popupLanguage";
+
 const themeList = [
   { id: "red",         label: "YouTube Red",    mode: "dark"  },
   { id: "red-light",   label: "YouTube Red",    mode: "light" },
@@ -65,6 +68,7 @@ const settingKey = [
 const defaultSetting = {
   [KeyExtensionStatus]: true,
   [KeyPopupTheme]: "red",
+  [KeyPopupLanguage]: "ja",
 
   [KeyDynamicVideo]: false,
   [KeyHideChannelProfile]: true,

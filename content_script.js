@@ -174,7 +174,7 @@ const optionHideShort = (hideShort) => {
     KeyHideShort,
     `
     /* ---- Home Feed ---- */
-    [page-subtype='home'] ytd-rich-section-renderer:has(a[href^="/shorts/"]) {
+    [page-subtype='home'] ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]) {
       display: none;
     }
 

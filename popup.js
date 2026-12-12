@@ -150,7 +150,7 @@ function Preview({ columns, label }) {
 }
 
 // ---------- theme picker ----------
-function ThemeSwatch({ theme, selected, onSelect }) {
+function ThemeSwatch({ theme, selected, onSelect, lang }) {
   return h(
     "button",
     {
@@ -158,7 +158,11 @@ function ThemeSwatch({ theme, selected, onSelect }) {
       className: "theme-swatch" + (selected ? " selected" : ""),
       "data-theme": theme.id,
       onClick: () => onSelect(theme.id),
-      title: theme.label + (theme.mode === "light" ? "(ライト)" : "(ダーク)"),
+      title:
+        theme.label +
+        (theme.mode === "light"
+          ? t(lang, "themeModeLight")
+          : t(lang, "themeModeDark")),
     },
     h(
       "span",
@@ -173,31 +177,49 @@ function ThemeSwatch({ theme, selected, onSelect }) {
   );
 }
 
-function ThemeTab({ theme, setTheme }) {
+function ThemeTab({ theme, setTheme, lang, setLang }) {
   const groups = [
     {
-      label: "ベーシック",
+      label: t(lang, "themeGroupBasic"),
       ids: ["red", "red-light", "blue", "green", "purple", "amber", "teal", "sepia"],
     },
     {
-      label: "色相拡充",
+      label: t(lang, "themeGroupHue"),
       ids: ["rose", "slate", "nord", "crimson"],
     },
     {
-      label: "コンセプト",
+      label: t(lang, "themeGroupConcept"),
       ids: ["oled", "catppuccin", "dracula", "solarized"],
     },
     {
-      label: "ライト系",
+      label: t(lang, "themeGroupLight"),
       ids: ["white", "mint", "lavender", "sky"],
     },
   ];
 
-  const themeMap = Object.fromEntries(themeList.map((t) => [t.id, t]));
+  const themeMap = Object.fromEntries(themeList.map((th) => [th.id, th]));
 
   return h(
     React.Fragment,
     null,
+    h("div", { className: "section-title" }, t(lang, "sectionLanguage")),
+    h(
+      "div",
+      { className: "lang-switch" },
+      languageList.map((l) =>
+        h(
+          "button",
+          {
+            type: "button",
+            key: l.id,
+            className: "lang-btn" + (lang === l.id ? " active" : ""),
+            onClick: () => setLang(l.id),
+          },
+          l.label
+        )
+      )
+    ),
+
     groups.map(({ label, ids }) =>
       h(
         React.Fragment,
@@ -212,6 +234,7 @@ function ThemeTab({ theme, setTheme }) {
               theme: themeMap[id],
               selected: theme === id,
               onSelect: setTheme,
+              lang,
             })
           )
         )
@@ -220,70 +243,70 @@ function ThemeTab({ theme, setTheme }) {
     h(
       "p",
       { className: "hint", style: { marginTop: "10px" } },
-      "配色はこのポップアップの見た目だけを変更します。YouTube側の表示には影響しません。"
+      t(lang, "themeHint")
     )
   );
 }
 
 // ---------- tabs ----------
-function HomeTab() {
+function HomeTab({ lang }) {
   const [previewCols, setPreviewCols] = useState(defaultSetting[KeyVideoPerRow]);
 
   return h(
     React.Fragment,
     null,
-    h(Preview, { columns: previewCols, label: "動画グリッドのプレビュー" }),
+    h(Preview, { columns: previewCols, label: t(lang, "homePreviewLabel") }),
 
-    h("div", { className: "section-title" }, "表示切り替え"),
+    h("div", { className: "section-title" }, t(lang, "sectionToggles")),
     h(
       "div",
       { className: "panel" },
-      h(SwitchRow, { storageKey: KeyHideShort, label: "ショート動画を非表示" }),
+      h(SwitchRow, { storageKey: KeyHideShort, label: t(lang, "hideShort") }),
       h(SwitchRow, {
         storageKey: KeyHideChannelProfile,
-        label: "チャンネルアイコンを非表示",
+        label: t(lang, "hideChannelProfile"),
       }),
       h(SwitchRow, {
         storageKey: KeyDisplayFullTitle,
-        label: "動画タイトルを全文表示",
-        description: "2行で省略されるタイトルを折り返し表示します",
+        label: t(lang, "displayFullTitle"),
+        description: t(lang, "displayFullTitleDesc"),
       }),
       h(SwitchRow, {
         storageKey: KeyDynamicVideo,
-        label: "画面幅に応じて自動調整",
-        description: "ウィンドウを縮めたとき1行あたりの表示数を自動で減らします",
+        label: t(lang, "dynamicVideo"),
+        description: t(lang, "dynamicVideoDesc"),
       })
     ),
 
-    h("div", { className: "section-title" }, "1行あたりの表示数"),
+    h("div", { className: "section-title" }, t(lang, "sectionPerRow")),
     h(
       "div",
       { className: "panel" },
       h(SliderRow, {
         storageKey: KeyVideoPerRow,
-        label: "1行あたりの動画数",
+        label: t(lang, "videoPerRow"),
         min: 1,
         max: 15,
         onLiveChange: setPreviewCols,
       }),
       h(SliderRow, {
         storageKey: KeyPostPerRow,
-        label: "1行あたりの投稿数",
+        label: t(lang, "postPerRow"),
         min: 1,
         max: 6,
       }),
       h(SliderRow, {
         storageKey: KeyShelfItemPerRow,
-        label: "1行あたりのショート数",
+        label: t(lang, "shelfItemPerRow"),
         min: 1,
         max: 12,
-        hint: "ホーム/登録チャンネルフィードに表示されるショート棚の1行あたりの表示数です",
+        hint: t(lang, "shelfItemPerRowHint"),
       })
     )
   );
 }
 
-function ChannelTab() {
+function ChannelTab({ lang }) {
   const [previewCols, setPreviewCols] = useState(
     defaultSetting[KeyChannelPageVideoPerRow]
   );
@@ -291,32 +314,32 @@ function ChannelTab() {
   return h(
     React.Fragment,
     null,
-    h(Preview, { columns: previewCols, label: "チャンネルページのプレビュー" }),
+    h(Preview, { columns: previewCols, label: t(lang, "channelPreviewLabel") }),
 
-    h("div", { className: "section-title" }, "表示切り替え"),
+    h("div", { className: "section-title" }, t(lang, "sectionToggles")),
     h(
       "div",
       { className: "panel" },
       h(SwitchRow, {
         storageKey: KeyChannelPageWideLayout,
-        label: "幅いっぱいに表示(ワイドレイアウト)",
+        label: t(lang, "channelWideLayout"),
       })
     ),
 
-    h("div", { className: "section-title" }, "1行あたりの表示数"),
+    h("div", { className: "section-title" }, t(lang, "sectionPerRow")),
     h(
       "div",
       { className: "panel" },
       h(SliderRow, {
         storageKey: KeyChannelPageVideoPerRow,
-        label: "1行あたりの動画数",
+        label: t(lang, "channelVideoPerRow"),
         min: 1,
         max: 15,
         onLiveChange: setPreviewCols,
       }),
       h(SliderRow, {
         storageKey: KeyChannelPageShelfItemPerRow,
-        label: "1行あたりのショート数",
+        label: t(lang, "channelShelfItemPerRow"),
         min: 1,
         max: 15,
       })
@@ -329,13 +352,19 @@ function App() {
   const [tab, setTab] = useState("home");
   const [enabled, setEnabled, isLoaded] = useStorageState(KeyExtensionStatus);
   const [theme, setTheme, themeLoaded] = useStorageState(KeyPopupTheme);
+  const [lang, setLang, langLoaded] = useStorageState(KeyPopupLanguage);
 
   useEffect(() => {
     if (!themeLoaded) return;
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme, themeLoaded]);
 
-  if (!isLoaded || !themeLoaded) return null;
+  useEffect(() => {
+    if (!langLoaded) return;
+    document.documentElement.setAttribute("lang", lang);
+  }, [lang, langLoaded]);
+
+  if (!isLoaded || !themeLoaded || !langLoaded) return null;
 
   return h(
     React.Fragment,
@@ -383,7 +412,7 @@ function App() {
           className: "tab-btn" + (tab === "home" ? " active" : ""),
           onClick: () => setTab("home"),
         },
-        "ホームページ"
+        t(lang, "tabHome")
       ),
       h(
         "button",
@@ -391,7 +420,7 @@ function App() {
           className: "tab-btn" + (tab === "channel" ? " active" : ""),
           onClick: () => setTab("channel"),
         },
-        "チャンネルページ"
+        t(lang, "tabChannel")
       ),
       h(
         "button",
@@ -399,7 +428,7 @@ function App() {
           className: "tab-btn" + (tab === "settings" ? " active" : ""),
           onClick: () => setTab("settings"),
         },
-        "設定"
+        t(lang, "tabSettings")
       )
     ),
 
@@ -407,10 +436,10 @@ function App() {
       "main",
       { className: tab !== "settings" && !enabled ? "disabled" : "" },
       tab === "home"
-        ? h(HomeTab)
+        ? h(HomeTab, { lang })
         : tab === "channel"
-        ? h(ChannelTab)
-        : h(ThemeTab, { theme, setTheme })
+        ? h(ChannelTab, { lang })
+        : h(ThemeTab, { theme, setTheme, lang, setLang })
     ),
 
     h(
@@ -423,7 +452,7 @@ function App() {
           target: "_blank",
           rel: "noopener noreferrer",
         },
-        "元プロジェクト"
+        t(lang, "footerOriginal")
       ),
       h(
         "a",
@@ -432,7 +461,7 @@ function App() {
           target: "_blank",
           rel: "noopener noreferrer",
         },
-        "評価する"
+        t(lang, "footerRate")
       )
     )
   );
