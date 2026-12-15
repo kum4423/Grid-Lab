@@ -375,19 +375,13 @@ function App() {
       h(
         "div",
         { className: "brand" },
-        h(
-          "div",
-          { className: "brand-mark" },
-          h("span"),
-          h("span"),
-          h("span"),
-          h("span"),
-          h("span"),
-          h("span"),
-          h("span"),
-          h("span"),
-          h("span")
-        ),
+        h("img", {
+          className: "brand-mark",
+          src: "images/gridLab-64.png",
+          width: 28,
+          height: 28,
+          alt: "",
+        }),
         h(
           "div",
           { className: "brand-title" },
