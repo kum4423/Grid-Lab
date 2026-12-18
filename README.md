@@ -57,6 +57,11 @@
 <details>
 <summary><b>テーマ一覧</b></summary>
 
+<div align="center">
+  <img src="docs/themes-all-1.png" width="880" alt="全20テーマ(1/2): YouTube Red、Ocean Blue、Forest Green、Grape Purple、Sunset Amber、Teal、Sepia、Rose Pink、Slate">
+  <img src="docs/themes-all-2.png" width="880" alt="全20テーマ(2/2): Nord、Crimson、OLED Black、Catppuccin、Dracula、Solarized Dark、Pure White、Mint Light、Lavender Light、Sky Light">
+</div>
+
 | グループ | テーマ |
 |---|---|
 | ベーシック | YouTube Red（ダーク / ライト）、Ocean Blue、Forest Green、Grape Purple、Sunset Amber、Teal、Sepia |
