@@ -1,0 +1,600 @@
+/* Grid Lab popup — Liquid Glass
+ *
+ * 配色テーマ(--bg, --accent など)は popup.html 側で定義。
+ * ここでは、その色から「ガラスの面」「縁のハイライト」「背面の光」を導出する。
+ * テーマを増やすときは、通常の配色変数を足すだけでガラス表現も自動で乗る。
+ *
+ * 構造:
+ *   body::before ........ テーマ色のにじむ光(ガラスの背面)
+ *   .glass 系の面 ........ 半透明 + backdrop-filter + 縁のハイライト
+ *   入れ子のガラスは backdrop-filter を重ねない(ぼかしが効かなくなるため)
+ */
+
+/* [data-theme] にも定義するのは、テーマ選択のスウォッチが自分のテーマ色で
+   ガラスを導出するため(:root だけだと現在のテーマの色を継承してしまう) */
+:root,
+[data-theme] {
+  /* ガラスの素材(ダーク系の既定値) */
+  --glass: color-mix(in srgb, var(--bg-panel) 46%, transparent);
+  --glass-inner: color-mix(in srgb, var(--bg-row) 55%, transparent);
+  --glass-hover: color-mix(in srgb, var(--bg-row-hover) 70%, transparent);
+  --glass-edge: rgba(255, 255, 255, 0.2);
+  --glass-edge-soft: rgba(255, 255, 255, 0.07);
+  --glass-hi: rgba(255, 255, 255, 0.34);
+  --glass-lo: rgba(0, 0, 0, 0.22);
+  --glass-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.25);
+  --sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 38%, rgba(255, 255, 255, 0) 60%);
+  --blur: blur(22px) saturate(170%);
+
+  /* 背面の光 */
+  --glow-a: var(--accent);
+  --glow-b: color-mix(in oklch, var(--accent) 45%, #6a5cff);
+  --glow-strength: 0.5;
+
+  --radius-lg: 18px;
+  --radius-md: 14px;
+  --radius-sm: 11px;
+}
+
+/* ライト系テーマ: 白いガラス + 柔らかい影 */
+[data-theme="red-light"],
+[data-theme="sepia"],
+[data-theme="white"],
+[data-theme="mint"],
+[data-theme="lavender"],
+[data-theme="sky"] {
+  --glass: color-mix(in srgb, #ffffff 52%, transparent);
+  --glass-inner: color-mix(in srgb, #ffffff 48%, transparent);
+  --glass-hover: color-mix(in srgb, #ffffff 74%, transparent);
+  --glass-edge: rgba(255, 255, 255, 0.9);
+  --glass-edge-soft: rgba(0, 0, 0, 0.06);
+  --glass-hi: rgba(255, 255, 255, 0.95);
+  --glass-lo: rgba(0, 0, 0, 0.06);
+  --glass-shadow: 0 10px 26px -10px rgba(40, 50, 80, 0.28), 0 2px 5px rgba(40, 50, 80, 0.08);
+  --sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.12) 40%, rgba(255, 255, 255, 0) 62%);
+  --glow-strength: 0.42;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", Roboto, "Hiragino Sans", "Yu Gothic", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* ガラスの背面にある、にじむ光。ぼかしの屈折はこの色を拾う */
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--glow-strength);
+  background:
+    radial-gradient(circle at 12% 6%, var(--glow-a) 0, transparent 46%),
+    radial-gradient(circle at 96% 38%, var(--glow-b) 0, transparent 44%),
+    radial-gradient(circle at 20% 96%, var(--glow-b) 0, transparent 50%);
+}
+
+#root {
+  width: 340px;
+}
+
+/* ---------- ヘッダー ---------- */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  box-shadow: inset 0 -1px 0 var(--glass-edge-soft), inset 0 1px 0 var(--glass-hi);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  display: block;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+}
+.brand-title {
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0.2px;
+}
+.brand-title small {
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--text-dim);
+  margin-top: 1px;
+}
+.master-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.master-toggle-label {
+  font-size: 10px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+/* ---------- タブ(セグメントコントロール) ---------- */
+.tabs {
+  display: flex;
+  gap: 2px;
+  margin: 10px 12px 0;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--glass-inner);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  box-shadow: inset 0 0 0 1px var(--glass-edge-soft), inset 0 2px 4px var(--glass-lo);
+}
+.tab-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 7px 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active {
+  color: var(--text);
+  background-image: var(--sheen);
+  background-color: color-mix(in srgb, var(--accent) 24%, var(--glass-hover));
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    inset 0 0 0 1px var(--glass-edge),
+    0 3px 10px -2px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.tab-icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tab-btn.active .tab-icon { stroke: var(--accent-ink); }
+
+main {
+  max-height: 480px;
+  overflow-y: auto;
+  padding: 12px;
+}
+main.disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* ---------- ガラスの面(プレビュー / パネル) ---------- */
+.preview,
+.panel {
+  position: relative;
+  background-image: var(--sheen);
+  background-color: var(--glass);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    inset 0 0 0 1px var(--glass-edge-soft),
+    inset 0 -1px 0 var(--glass-lo),
+    var(--glass-shadow);
+}
+/* 縁の光: 左上が強く、右下で弱まる細いリム */
+.preview::after,
+.panel::after,
+.theme-swatch::after,
+.lang-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(135deg, var(--glass-edge) 0%, transparent 38%, transparent 62%, var(--glass-edge-soft) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.preview {
+  margin-bottom: 14px;
+  padding: 12px;
+}
+.preview-label {
+  font-size: 10px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 8px;
+}
+.preview-grid {
+  display: grid;
+  gap: 6px;
+}
+/* 入れ子のガラスなので backdrop-filter は使わず、塗りと縁だけで表現 */
+.preview-card {
+  background: var(--glass-inner);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--glass-edge-soft);
+}
+.preview-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--glass-hover);
+  position: relative;
+}
+.preview-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 38%, transparent), transparent 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2), transparent 45%);
+}
+.preview-meta { padding: 5px 6px; }
+.preview-line {
+  height: 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text) 18%, transparent);
+  margin-bottom: 4px;
+}
+.preview-line.short { width: 60%; }
+
+.section-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin: 18px 4px 8px;
+}
+.section-title:first-child { margin-top: 0; }
+
+.panel { overflow: hidden; }
+
+/* ---------- 言語切替 ---------- */
+.lang-switch {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.lang-btn {
+  position: relative;
+  flex: 1;
+  background-image: var(--sheen);
+  background-color: var(--glass);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 9px 6px;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--glass-edge-soft), 0 4px 10px -4px rgba(0, 0, 0, 0.3);
+  transition: color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+.lang-btn:hover { color: var(--text); }
+.lang-btn.active {
+  color: var(--text);
+  background-color: color-mix(in srgb, var(--accent) 26%, var(--glass));
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 70%, transparent),
+    0 4px 14px -4px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+/* ---------- テーマ選択 ---------- */
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+.theme-swatch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 7px;
+  border-radius: var(--radius-md);
+  border: none;
+  background-image: var(--sheen);
+  background-color: color-mix(in srgb, var(--bg-panel) 90%, transparent);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--glass-edge-soft), 0 4px 10px -4px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s ease, box-shadow 0.18s ease;
+}
+.theme-swatch:hover { transform: translateY(-1px); }
+.theme-swatch.selected {
+  box-shadow:
+    inset 0 1px 0 var(--glass-hi),
+    inset 0 0 0 1.5px var(--accent),
+    0 6px 16px -4px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+/* 各スウォッチは自分のテーマ色で、小さなガラスのミニチュアになる */
+.theme-swatch-preview {
+  position: relative;
+  width: 100%;
+  height: 28px;
+  border-radius: 9px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 30%, color-mix(in srgb, var(--accent) 80%, transparent) 0, transparent 60%),
+    radial-gradient(circle at 95% 100%, color-mix(in oklch, var(--accent) 45%, #6a5cff) 0, transparent 60%),
+    var(--bg);
+  box-shadow: inset 0 0 0 1px var(--glass-edge-soft);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 7px;
+}
+.theme-swatch-preview::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), transparent 55%);
+  pointer-events: none;
+}
+.theme-swatch-dot {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95) 0, rgba(255, 255, 255, 0.15) 34%, transparent 36%), var(--accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), inset 0 -1px 2px rgba(0, 0, 0, 0.25);
+  flex: 0 0 auto;
+}
+.theme-swatch-bar {
+  position: relative;
+  width: 58%;
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text) 38%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.theme-swatch-label {
+  font-size: 10.5px;
+  color: var(--text);
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 0 2px 1px;
+}
+.theme-swatch-check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 55%);
+  background-color: var(--accent);
+  color: var(--accent-text);
+  font-style: normal;
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- 行 ---------- */
+.row {
+  padding: 12px 14px;
+  box-shadow: inset 0 -1px 0 var(--glass-edge-soft);
+}
+.row:last-child { box-shadow: none; }
+
+.row-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+}
+.row-switch-text { display: flex; flex-direction: column; gap: 2px; }
+.row-label { font-size: 13px; }
+.row-desc { font-size: 11px; color: var(--text-dim); }
+
+/* ---------- スイッチ(ガラスの溝 + 光沢のあるつまみ) ---------- */
+.switch {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  flex: 0 0 auto;
+}
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--track) 70%, transparent);
+  box-shadow: inset 0 2px 5px var(--glass-lo), inset 0 0 0 1px var(--glass-edge-soft);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.switch-track::before {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  left: 2px;
+  top: 2px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 22%, rgba(255, 255, 255, 1) 0, rgba(255, 255, 255, 0.55) 30%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(180deg, #ffffff, #dfe3ea);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 -1px 1px rgba(0, 0, 0, 0.12);
+  transition: transform 0.22s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.switch input:checked + .switch-track {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 60%);
+  background-color: var(--accent);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.28),
+    0 0 12px -1px color-mix(in srgb, var(--accent) 65%, transparent);
+}
+.switch input:checked + .switch-track::before { transform: translateX(18px); }
+.switch input:focus-visible + .switch-track {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+/* ---------- スライダー ---------- */
+.row-slider-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.row-value {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-ink);
+  min-width: 18px;
+  text-align: right;
+}
+
+input[type="range"] {
+  --pct: 50%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, var(--accent) 0, var(--accent) var(--pct), transparent var(--pct)),
+    color-mix(in srgb, var(--track) 70%, transparent);
+  box-shadow: inset 0 1px 3px var(--glass-lo), inset 0 0 0 1px var(--glass-edge-soft);
+  outline: none;
+  margin: 0;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 25%, rgba(255, 255, 255, 1) 0, rgba(255, 255, 255, 0.5) 32%, rgba(255, 255, 255, 0) 62%),
+    linear-gradient(180deg, #ffffff, #d9dee8);
+  border: none;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.4), inset 0 -1px 1px rgba(0, 0, 0, 0.12), 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+  cursor: pointer;
+}
+input[type="range"]::-moz-range-track {
+  background: transparent;
+  height: 6px;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 25%, rgba(255, 255, 255, 1) 0, rgba(255, 255, 255, 0.5) 32%, rgba(255, 255, 255, 0) 62%),
+    linear-gradient(180deg, #ffffff, #d9dee8);
+  border: none;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.4), inset 0 -1px 1px rgba(0, 0, 0, 0.12), 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+  cursor: pointer;
+}
+input[type="range"]:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 4px;
+}
+input[type="range"]:disabled { opacity: 0.4; }
+
+.hint {
+  font-size: 10.5px;
+  color: var(--text-dim);
+  margin-top: 8px;
+  line-height: 1.4;
+}
+
+/* ---------- フッター ---------- */
+footer {
+  display: flex;
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  box-shadow: inset 0 1px 0 var(--glass-hi);
+}
+footer a {
+  flex: 1;
+  text-align: center;
+  padding: 11px 0;
+  font-size: 11.5px;
+  color: var(--text-dim);
+  text-decoration: none;
+  box-shadow: inset -1px 0 0 var(--glass-edge-soft);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+footer a:last-child { box-shadow: none; }
+footer a:hover { color: var(--text); background: var(--glass-hover); }
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text) 25%, transparent);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-track { background: transparent; }
+
+/* 透明効果を減らす設定のとき: 不透明な面に戻す */
+@media (prefers-reduced-transparency: reduce) {
+  :root, [data-theme] {
+    --glass: var(--bg-panel);
+    --glass-inner: var(--bg-row);
+    --glass-hover: var(--bg-row-hover);
+    --blur: none;
+    --sheen: none;
+    --glow-strength: 0;
+  }
+}
+/* backdrop-filter 非対応時も読めるように、面をやや不透明にする */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root, [data-theme] {
+    --glass: color-mix(in srgb, var(--bg-panel) 88%, transparent);
+    --glass-inner: color-mix(in srgb, var(--bg-row) 88%, transparent);
+  }
+}

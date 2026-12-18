@@ -110,6 +110,8 @@ function SliderRow({ storageKey, label, min, max, hint, onLiveChange }) {
       max,
       step: 1,
       value: draft,
+      // 溝の塗り(アクセント色)の長さ。popup.css の --pct で使う
+      style: { "--pct": ((draft - min) / (max - min)) * 100 + "%" },
       onChange: (e) => setDraft(Number(e.target.value)),
       onMouseUp: () => setValue(draft),
       onTouchEnd: () => setValue(draft),
@@ -245,6 +247,21 @@ function ThemeTab({ theme, setTheme, lang, setLang }) {
       { className: "hint", style: { marginTop: "10px" } },
       t(lang, "themeHint")
     )
+  );
+}
+
+// ---------- tab icons (線画。色は currentColor / .active で変わる) ----------
+const TAB_ICONS = {
+  home: ["M3 10.5 12 3l9 7.5", "M5 9.5V20h5v-6h4v6h5V9.5"],
+  channel: ["M3 6.5h18v11H3z", "M10 9.8v4.4l4-2.2z"],
+  settings: ["M4 7h9", "M17 7h3", "M4 17h3", "M11 17h9", "M15 5v4", "M9 15v4"],
+};
+
+function TabIcon({ name }) {
+  return h(
+    "svg",
+    { className: "tab-icon", viewBox: "0 0 24 24", "aria-hidden": "true" },
+    TAB_ICONS[name].map((d) => h("path", { key: d, d }))
   );
 }
 
@@ -406,6 +423,7 @@ function App() {
           className: "tab-btn" + (tab === "home" ? " active" : ""),
           onClick: () => setTab("home"),
         },
+        h(TabIcon, { name: "home" }),
         t(lang, "tabHome")
       ),
       h(
@@ -414,6 +432,7 @@ function App() {
           className: "tab-btn" + (tab === "channel" ? " active" : ""),
           onClick: () => setTab("channel"),
         },
+        h(TabIcon, { name: "channel" }),
         t(lang, "tabChannel")
       ),
       h(
@@ -422,6 +441,7 @@ function App() {
           className: "tab-btn" + (tab === "settings" ? " active" : ""),
           onClick: () => setTab("settings"),
         },
+        h(TabIcon, { name: "settings" }),
         t(lang, "tabSettings")
       )
     ),
